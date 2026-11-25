@@ -1,6 +1,6 @@
-import PantallaBienvenida from "./src/screens/PantallaBienvenida";
+import ProfileScreen from "./src/screens/ProfileScreen";
 
 export default function App() {
-  return <PantallaBienvenida />;
+  return <ProfileScreen/>;
 }
 
