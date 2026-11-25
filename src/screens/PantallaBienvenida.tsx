@@ -4,8 +4,8 @@ export default function PantallaBienvenida() {
     return (
         <View style={styles.container}>
             <Text style={styles.titulo}>TaskFlow</Text>
-            <Text style={styles.subtitulo}>Checkpoint 1: Estructrua Base</Text>
-            <Text >Estructrua base lista</Text>
+            <Text style={styles.subtitulo}>Checkpoint 1: Estructura Base</Text>
+            <Text >Estructura base lista</Text>
         </View>
 
     )
