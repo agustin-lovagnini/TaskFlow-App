@@ -16,7 +16,7 @@ export default function ProfileCard({
     return (
         <View style={styles.card}>
             <Image source={{ uri: image }} style={styles.avatar} />
-            <Text  style={styles.name}>{name}</Text>
+            <Text style={styles.name}>{name}</Text>
             <Text style={styles.role}>{role}</Text>
         </View>
     );
@@ -29,11 +29,16 @@ const styles = StyleSheet.create({
         borderRadius: 40,
     },
     card: {
-        backgroundColor: colors.background,
+        backgroundColor: colors.surface,
         padding: spacing.lg,
         borderRadius: spacing.md,
         alignItems: "center",
         gap: spacing.sm,
+        elevation: 3,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 3,
     },
     name: {
         fontSize: 22,
