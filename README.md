@@ -25,7 +25,7 @@ Como corrección de esta entrega, ajusté los textos de bienvenida para mostrar 
 En esta entrega desarrollé las primeras pantallas y un componente reutilizable, manteniendo TypeScript y los estilos definidos con `StyleSheet.create()`.
 
 - **HomeScreen:** muestra el título “Mis tareas” y una tarjeta de perfil con datos de prueba. La administración de tareas queda para futuras entregas.
-- **ProfileScreen:** muestra mi nombre, rol y foto mediante el mismo componente de tarjeta. Es la pantalla que se muestra actualmente desde `App.tsx`.
+- **ProfileScreen:** muestra mi nombre, rol y foto mediante el mismo componente de tarjeta.
 - **ProfileCard:** recibe las props `name`, `role` e `image`, todas de tipo `string`. Muestra un avatar circular, el nombre y el rol sin incluir datos de usuario fijos dentro del componente.
 - **Estilos compartidos:** los colores están centralizados en `src/constants/colors.ts` y los espaciados en `src/constants/spacing.ts`.
 
@@ -65,6 +65,42 @@ src/
 - Reutilización de `ProfileCard` con diferentes nombres, roles e imágenes.
 - Comprobación de TypeScript y ESLint sin errores con los comandos indicados abajo.
 
+### Corrección posterior
+
+Se agregó un color de superficie a `ProfileCard` y se incorporaron sombras con `elevation` para Android y propiedades `shadow` para iOS. La apariencia se verificó en un celular Android con Expo Go; la sombra en iOS queda pendiente de probar.
+
+## Checkpoint 3 - Formulario de creación de tareas
+
+Se agregó `AddTaskScreen`, que se muestra temporalmente desde `App.tsx`. Las pantallas anteriores se conservan y todavía no hay navegación.
+
+El formulario usa estados locales para el título, la descripción y la categoría. El título requiere al menos 5 caracteres y la descripción al menos 10; se descartan los espacios de los extremos para validar. La categoría inicial es Personal y también se puede elegir Trabajo o Estudio. Los errores aparecen al salir de un campo o intentar guardar, y se actualizan al corregirlo.
+
+Al guardar datos válidos, se crea un objeto con los campos y la fecha `createdAt`, se muestra en consola y aparece la alerta «Éxito: Tarea capturada localmente». Después se restablece el formulario. La tarea no se guarda de forma permanente.
+
+### Capturas
+
+**Formulario inicial**
+
+![Formulario de creación de tareas vacío](docs/screenshots/entrega-3/formulario-inicial.jpg)
+
+**Validación del título**
+
+![Mensaje de error por título corto](docs/screenshots/entrega-3/validacion-titulo.jpg)
+
+**Formulario completado**
+
+![Formulario completado con la categoría Trabajo](docs/screenshots/entrega-3/formulario-completado.jpg)
+
+**Alerta de éxito**
+
+![Alerta de tarea capturada localmente](docs/screenshots/entrega-3/alerta-exito.jpg)
+
+### Verificaciones realizadas
+
+- En Expo Go para Android: errores en campos vacíos y con espacios, límites de 4 y 5 caracteres para el título y de 9 y 10 para la descripción.
+- Selección de las tres categorías, alerta y objeto en consola, limpieza después de guardar y acceso al formulario con el teclado abierto.
+- TypeScript y lint ejecutados sin errores. Las pruebas en iOS quedan pendientes.
+
 ## Instalación y ejecución
 
 Primero, instalar las dependencias:
@@ -94,8 +130,8 @@ npx tsc --noEmit
 Ejecutar ESLint:
 
 ```bash
-npx eslint .
+npx expo lint
 ```
 
-En el entorno de esta entrega, `npx expo lint` configuró ESLint, pero luego mostró un error de detección de versión. La revisión se completó ejecutando `npx eslint .` directamente.
+En la entrega anterior fue necesario ejecutar `npx eslint .` directamente por un problema de detección de versión. Para el Checkpoint 3, después de instalar las dependencias, `npx expo lint` se ejecutó correctamente.
 
