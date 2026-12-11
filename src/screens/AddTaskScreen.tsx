@@ -1,7 +1,16 @@
-import { Text, StyleSheet, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView, ScrollView, } from "react-native";
+import { Text, StyleSheet, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView, ScrollView, FlatList, Pressable } from "react-native";
 import { colors } from "../constants/colors";
 import { useState } from "react";
 import { spacing } from "../constants/spacing";
+
+type Task = {
+    id: number,
+    title: string,
+    description: string,
+    category: string,
+    createdAt: Date,
+    completed: boolean,
+};
 
 export default function AddTaskScreen() {
     const [title, setTitle] = useState("");
@@ -19,7 +28,7 @@ export default function AddTaskScreen() {
         description: false,
     });
     const [focusedField, setFocusedField] = useState("");
-
+    const [tasks, setTasks] = useState<Task[]>([])
 
     //* - Validacion del formulario
     function validateForm() {
@@ -66,11 +75,19 @@ export default function AddTaskScreen() {
         }
 
         const task = {
+            id: Date.now(),
             title,
             description,
             category,
             createdAt: new Date(),
+            completed: false,
         };
+
+        //? caja
+        setTasks((previousTasks) => ([
+            ...previousTasks,
+            task,
+        ]));
 
         console.log(task);
         Alert.alert("Éxito", "Tarea capturada localmente");
@@ -87,6 +104,20 @@ export default function AddTaskScreen() {
         setTouched({
             title: false,
             description: false,
+        });
+    }
+
+    function handleToggleCompleted(id: number) {
+        setTasks((previousTasks) => {
+            return previousTasks.map((task) => {
+                if (task.id === id) {
+                    return {
+                        ...task,
+                        completed: !task.completed
+                    };
+                }
+                return task;
+            });
         });
     }
 
@@ -211,6 +242,12 @@ export default function AddTaskScreen() {
                     <Text style={styles.saveButtonText}>Guardar</Text>
                 </TouchableOpacity>
             </ScrollView>
+            <FlatList data={tasks} renderItem={({ item }) => (
+                <Pressable onPress={() => handleToggleCompleted(item.id)}>
+                    <Text>{item.title}</Text>
+                    <Text>{item.completed ? "Completada" : "Pendiente"}</Text>
+                </Pressable>
+            )} />
         </KeyboardAvoidingView>
     );
 
