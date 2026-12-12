@@ -14,6 +14,9 @@ import { useState } from "react";
 import { spacing } from "../constants/spacing";
 import EmptyState from "../components/EmptyState";
 import TaskDetailScreen from "../screens/TaskDetailScreen"
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { TaskStackParamList } from "../navigation/TaskStackNavigator";
 
 type Task = {
     id: number;
@@ -136,6 +139,8 @@ export default function AddTaskScreen() {
     if (selectedTask) {
         return <TaskDetailScreen task={selectedTask} onBack={() => setSelectedTask(null)} />
     }
+
+    
 
     return (
         <KeyboardAvoidingView style={styles.screen} behavior="padding">

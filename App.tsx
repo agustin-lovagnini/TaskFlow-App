@@ -1,5 +1,5 @@
-import AddTaskScreen from "./src/screens/AddTaskScreen";
+import AppNavigator from "./src/navigation/AppNavigator";
 
 export default function App() {
-    return <AddTaskScreen />;
+    return <AppNavigator />;
 }
