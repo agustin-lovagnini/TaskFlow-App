@@ -9,6 +9,8 @@ La idea del proyecto es crear una aplicación que permita organizar y administra
 - React Native
 - Expo
 - TypeScript
+- React Navigation (pestañas y stack)
+- Ionicons
 
 ## Checkpoint 1 - Estructura base
 
@@ -100,6 +102,27 @@ Al guardar datos válidos, se crea un objeto con los campos y la fecha `createdA
 - En Expo Go para Android: errores en campos vacíos y con espacios, límites de 4 y 5 caracteres para el título y de 9 y 10 para la descripción.
 - Selección de las tres categorías, alerta y objeto en consola, limpieza después de guardar y acceso al formulario con el teclado abierto.
 - TypeScript y lint ejecutados sin errores. Las pruebas en iOS quedan pendientes.
+
+## Checkpoint - Navegación
+
+En esta entrega integré las pantallas con React Navigation. La navegación principal tiene dos pestañas: **Home**, para el flujo de tareas, y **Perfil**, para mostrar los datos del usuario. Cada pestaña tiene un ícono de Ionicons.
+
+Dentro de Home hay un navegador de pila con tres pantallas:
+
+```text
+AppNavigator (pestañas)
+├── Home → TaskStackNavigator
+│   ├── TaskList → TaskListScreen
+│   ├── TaskDetail → TaskDetailScreen
+│   └── TaskForm → AddTaskScreen
+└── Perfil → ProfileScreen
+```
+
+- **Lista:** muestra tareas de ejemplo con `FlatList`. Al seleccionar una, navega al detalle y envía su ID como parámetro.
+- **Detalle:** recibe el ID mediante `route.params`, busca la tarea entre sus datos de ejemplo y muestra el título y el ID. La flecha del encabezado permite volver a la lista.
+- **Formulario:** se abre desde la lista y valida los datos ingresados. Al guardar datos válidos, crea un objeto temporal, muestra una alerta y vuelve a la lista.
+
+El guardado es simulado: las tareas creadas no se agregan a la lista ni se conservan al cerrar la aplicación. La lista y el detalle usan datos de ejemplo independientes; todavía no hay almacenamiento compartido.
 
 ## Instalación y ejecución
 

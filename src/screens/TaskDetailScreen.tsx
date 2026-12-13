@@ -1,41 +1,32 @@
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { TaskStackParamList } from "../navigation/TaskStackNavigator";
 import { colors } from "../constants/colors";
 import { spacing } from "../constants/spacing";
 
-type Task = {
-    id: number;
-    title: string;
-    description: string;
-    category: string;
-    createdAt: Date;
-    completed: boolean;
-};
+type TaskDetailScreenProps = NativeStackScreenProps<TaskStackParamList, "TaskDetail">;
 
-type TaskDetailScreenProps = {
-    task: Task;
-    onBack: () => void;
-};
+export default function TaskDetailScreen({ route }: TaskDetailScreenProps) {
+    const { taskId } = route.params;
 
-export default function TaskDetailScreen({ task, onBack }: TaskDetailScreenProps) {
+    const tasks = [
+        { id: 1, title: "Estudiar React Native" },
+        { id: 2, title: "Hacer las compras" },
+    ];
+
+    const task = tasks.find((item) => item.id === taskId);
+
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>{task.title}</Text>
+            <Text style={styles.heading}>Detalle de tarea</Text>
 
-            <Text style={styles.label}>Descripción</Text>
-            <Text style={styles.text}>{task.description}</Text>
+            <View style={styles.card}>
+                <Text style={styles.label}>TÍTULO</Text>
+                <Text style={styles.title}>{task ? task.title : "Tarea no encontrada"}</Text>
 
-            <Text style={styles.label}>Categoría</Text>
-            <Text style={styles.text}>{task.category}</Text>
-
-            <Text style={styles.label}>Estado</Text>
-            <Text style={styles.text}>{task.completed ? "Completada" : "Pendiente"}</Text>
-
-            <Text style={styles.label}>Fecha de creación</Text>
-            <Text style={styles.text}>{task.createdAt.toLocaleDateString()}</Text>
-
-            <Pressable style={styles.backButton} onPress={onBack}>
-                <Text style={styles.backButtonText}>Volver</Text>
-            </Pressable>
+                <Text style={styles.label}>ID DE LA TAREA</Text>
+                <Text style={styles.value}>{taskId}</Text>
+            </View>
         </View>
     );
 }
@@ -45,37 +36,35 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: colors.background,
         padding: spacing.lg,
-        gap: spacing.sm,
     },
-    title: {
+    heading: {
         fontSize: 28,
         fontWeight: "bold",
         color: colors.primary,
-        marginBottom: spacing.md,
+        marginBottom: spacing.lg,
+    },
+    card: {
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: "#CBD5E1",
+        borderRadius: spacing.md,
+        padding: spacing.lg,
+        gap: spacing.sm,
     },
     label: {
-        fontSize: 16,
+        fontSize: 13,
         fontWeight: "bold",
         color: colors.secondary,
         marginTop: spacing.sm,
     },
-    text: {
-        fontSize: 16,
-        lineHeight: 24,
-        color: colors.text,
-    },
-    backButton: {
-        minHeight: 48,
-        backgroundColor: colors.primary,
-        padding: spacing.md,
-        marginTop: spacing.lg,
-        borderRadius: spacing.sm,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    backButtonText: {
-        fontSize: 16,
+    title: {
+        fontSize: 22,
         fontWeight: "bold",
-        color: colors.surface,
+        color: colors.text,
+        marginBottom: spacing.md,
+    },
+    value: {
+        fontSize: 16,
+        color: colors.text,
     },
 });

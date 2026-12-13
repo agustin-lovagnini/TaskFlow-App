@@ -1,31 +1,10 @@
-import {
-    Text,
-    StyleSheet,
-    TextInput,
-    TouchableOpacity,
-    Alert,
-    KeyboardAvoidingView,
-    FlatList,
-    Pressable,
-    View,
-} from "react-native";
+import { Text, StyleSheet, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView, ScrollView, View, } from "react-native";
 import { colors } from "../constants/colors";
 import { useState } from "react";
 import { spacing } from "../constants/spacing";
-import EmptyState from "../components/EmptyState";
-import TaskDetailScreen from "../screens/TaskDetailScreen"
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { TaskStackParamList } from "../navigation/TaskStackNavigator";
-
-type Task = {
-    id: number;
-    title: string;
-    description: string;
-    category: string;
-    createdAt: Date;
-    completed: boolean;
-};
 
 export default function AddTaskScreen() {
     const [title, setTitle] = useState("");
@@ -44,8 +23,6 @@ export default function AddTaskScreen() {
         description: false,
     });
     const [focusedField, setFocusedField] = useState("");
-    const [tasks, setTasks] = useState<Task[]>([]);
-    const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
     //* - Validacion del formulario
     function validateForm() {
@@ -80,6 +57,8 @@ export default function AddTaskScreen() {
         );
     }
 
+    const navigation = useNavigation<NativeStackNavigationProp<TaskStackParamList>>();
+
     //* - Validacion del formulario
     function handleAddTask() {
         setSubmitted(true);
@@ -102,7 +81,7 @@ export default function AddTaskScreen() {
         };
 
         //? caja
-        setTasks((previousTasks) => [...previousTasks, task]);
+        navigation.navigate("TaskList");
 
         console.log(task);
         Alert.alert("Éxito", "Tarea capturada localmente");
@@ -122,217 +101,147 @@ export default function AddTaskScreen() {
         });
     }
 
-    function handleToggleCompleted(id: number) {
-        setTasks((previousTasks) => {
-            return previousTasks.map((task) => {
-                if (task.id === id) {
-                    return {
-                        ...task,
-                        completed: !task.completed,
-                    };
-                }
-                return task;
-            });
-        });
-    }
-
-    if (selectedTask) {
-        return <TaskDetailScreen task={selectedTask} onBack={() => setSelectedTask(null)} />
-    }
-
-    
-
     return (
         <KeyboardAvoidingView style={styles.screen} behavior="padding">
-            
+
             {/* MOSTRAMOS LA LISTA O NO*/}
-            <FlatList
-                data={tasks}
-                keyboardShouldPersistTaps="handled"
-                ListEmptyComponent={EmptyState}
-                ListHeaderComponent={
-                    <View style={styles.container}>
-                        <Text style={styles.title}>Nueva tarea</Text>
-                        <Text style={styles.label}>Título</Text>
-                        <TextInput
-                            style={[
-                                styles.input,
-                                focusedField === "title" && styles.inputFocused,
-                                errors.title !== "" && styles.inputError,
-                            ]}
-                            placeholder="Escribí el título"
-                            selectionColor={colors.primary}
-                            keyboardType="default"
-                            autoCapitalize="sentences"
-                            returnKeyType="next"
-                            value={title}
-                            onFocus={() => setFocusedField("title")}
-                            onBlur={() => {
-                                setFocusedField("");
-                                setTouched((previousTouched) => ({
-                                    ...previousTouched,
-                                    title: true,
-                                }));
+            <ScrollView keyboardShouldPersistTaps="handled">
+                <View style={styles.container}>
+                    <Text style={styles.title}>Nueva tarea</Text>
+                    <Text style={styles.label}>Título</Text>
+                    <TextInput
+                        style={[
+                            styles.input,
+                            focusedField === "title" && styles.inputFocused,
+                            errors.title !== "" && styles.inputError,
+                        ]}
+                        placeholder="Escribí el título"
+                        selectionColor={colors.primary}
+                        keyboardType="default"
+                        autoCapitalize="sentences"
+                        returnKeyType="next"
+                        value={title}
+                        onFocus={() => setFocusedField("title")}
+                        onBlur={() => {
+                            setFocusedField("");
+                            setTouched((previousTouched) => ({
+                                ...previousTouched,
+                                title: true,
+                            }));
+                            setErrors((previousErrors) => ({
+                                ...previousErrors,
+                                title:
+                                    title.trim().length < 5
+                                        ? "El título debe tener al menos 5 caracteres."
+                                        : "",
+                            }));
+                        }}
+                        onChangeText={(text) => {
+                            setTitle(text);
+
+                            //* Validación del título
+                            if (submitted || touched.title) {
+                                //* llamamos con una funcion  que recibe el estado anterior
                                 setErrors((previousErrors) => ({
-                                    ...previousErrors,
+                                    ...previousErrors, //? copio el estando anterior para luego modificar solo el campo que quiero
                                     title:
-                                        title.trim().length < 5
+                                        text.trim().length < 5
                                             ? "El título debe tener al menos 5 caracteres."
                                             : "",
                                 }));
-                            }}
-                            onChangeText={(text) => {
-                                setTitle(text);
+                            }
+                        }}
+                    />
+                    {errors.title !== "" && (
+                        <Text style={styles.errorText}>{errors.title}</Text>
+                    )}
 
-                                //* Validación del título
-                                if (submitted || touched.title) {
-                                    //* llamamos con una funcion  que recibe el estado anterior
-                                    setErrors((previousErrors) => ({
-                                        ...previousErrors, //? copio el estando anterior para luego modificar solo el campo que quiero
-                                        title:
-                                            text.trim().length < 5
-                                                ? "El título debe tener al menos 5 caracteres."
-                                                : "",
-                                    }));
-                                }
-                            }}
-                        />
-                        {errors.title !== "" && (
-                            <Text style={styles.errorText}>{errors.title}</Text>
-                        )}
+                    <Text style={styles.label}>Descripción</Text>
+                    <TextInput
+                        style={[
+                            styles.input,
+                            styles.descriptionInput,
+                            focusedField === "description" && styles.inputFocused,
+                            errors.description !== "" && styles.inputError,
+                        ]}
+                        placeholder="Escribí la descripción"
+                        value={description}
+                        selectionColor={colors.primary}
+                        keyboardType="default"
+                        autoCapitalize="sentences"
+                        returnKeyType="default"
+                        onFocus={() => setFocusedField("description")}
+                        onBlur={() => {
+                            setFocusedField("");
+                            setTouched((previousTouched) => ({
+                                ...previousTouched,
+                                description: true,
+                            }));
 
-                        <Text style={styles.label}>Descripción</Text>
-                        <TextInput
-                            style={[
-                                styles.input,
-                                styles.descriptionInput,
-                                focusedField === "description" && styles.inputFocused,
-                                errors.description !== "" && styles.inputError,
-                            ]}
-                            placeholder="Escribí la descripción"
-                            value={description}
-                            selectionColor={colors.primary}
-                            keyboardType="default"
-                            autoCapitalize="sentences"
-                            returnKeyType="default"
-                            onFocus={() => setFocusedField("description")}
-                            onBlur={() => {
-                                setFocusedField("");
-                                setTouched((previousTouched) => ({
-                                    ...previousTouched,
-                                    description: true,
-                                }));
+                            setErrors((previousErrors) => ({
+                                ...previousErrors,
+                                description:
+                                    description.trim().length < 10
+                                        ? "La descripción debe tener al menos 10 caracteres."
+                                        : "",
+                            }));
+                        }}
+                        onChangeText={(text) => {
+                            setDescription(text);
 
+                            if (submitted || touched.description) {
                                 setErrors((previousErrors) => ({
                                     ...previousErrors,
                                     description:
-                                        description.trim().length < 10
+                                        text.trim().length < 10
                                             ? "La descripción debe tener al menos 10 caracteres."
                                             : "",
                                 }));
-                            }}
-                            onChangeText={(text) => {
-                                setDescription(text);
+                            }
+                        }}
+                        multiline
+                    />
+                    {errors.description !== "" && (
+                        <Text style={styles.errorText}>{errors.description}</Text>
+                    )}
 
-                                if (submitted || touched.description) {
-                                    setErrors((previousErrors) => ({
-                                        ...previousErrors,
-                                        description:
-                                            text.trim().length < 10
-                                                ? "La descripción debe tener al menos 10 caracteres."
-                                                : "",
-                                    }));
-                                }
-                            }}
-                            multiline
-                        />
-                        {errors.description !== "" && (
-                            <Text style={styles.errorText}>{errors.description}</Text>
-                        )}
+                    <Text>Categoría seleccionada: {category}</Text>
 
-                        <Text>Categoría seleccionada: {category}</Text>
+                    <TouchableOpacity
+                        style={[
+                            styles.categoryButton,
+                            category === "Personal" && styles.categoryButtonSelected,
+                        ]}
+                        onPress={() => setCategory("Personal")}
+                    >
+                        <Text style={[styles.categoryText, category === "Personal" && styles.categoryTextSelected]}>Personal</Text>
+                    </TouchableOpacity>
 
-                        <TouchableOpacity
-                            style={[
-                                styles.categoryButton,
-                                category === "Personal" && styles.categoryButtonSelected,
-                            ]}
-                            onPress={() => setCategory("Personal")}
-                        >
-                            <Text
-                                style={[
-                                    styles.categoryText,
-                                    category === "Personal" && styles.categoryTextSelected,
-                                ]}
-                            >
-                                Personal
-                            </Text>
-                        </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[
+                            styles.categoryButton,
+                            category === "Trabajo" && styles.categoryButtonSelected,
+                        ]}
+                        onPress={() => setCategory("Trabajo")}
+                    >
+                        <Text style={[styles.categoryText, category === "Trabajo" && styles.categoryTextSelected]}>Trabajo</Text>
+                    </TouchableOpacity>
 
-                        <TouchableOpacity
-                            style={[
-                                styles.categoryButton,
-                                category === "Trabajo" && styles.categoryButtonSelected,
-                            ]}
-                            onPress={() => setCategory("Trabajo")}
-                        >
-                            <Text
-                                style={[
-                                    styles.categoryText,
-                                    category === "Trabajo" && styles.categoryTextSelected,
-                                ]}
-                            >
-                                Trabajo
-                            </Text>
-                        </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[
+                            styles.categoryButton,
+                            category === "Estudio" && styles.categoryButtonSelected,
+                        ]}
+                        onPress={() => setCategory("Estudio")}
+                    >
+                        <Text style={[styles.categoryText, category === "Estudio" && styles.categoryTextSelected]}>Estudio</Text>
+                    </TouchableOpacity>
 
-                        <TouchableOpacity
-                            style={[
-                                styles.categoryButton,
-                                category === "Estudio" && styles.categoryButtonSelected,
-                            ]}
-                            onPress={() => setCategory("Estudio")}
-                        >
-                            <Text
-                                style={[
-                                    styles.categoryText,
-                                    category === "Estudio" && styles.categoryTextSelected,
-                                ]}
-                            >
-                                Estudio
-                            </Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity style={styles.saveButton} onPress={handleAddTask}>
-                            <Text style={styles.saveButtonText}>Guardar</Text>
-                        </TouchableOpacity>
-                    </View>
-                }
-                renderItem={({ item }) => (
-                    <View style={styles.taskCard}>
-                        <Pressable
-                            style={styles.taskInfo}
-                            onPress={() => setSelectedTask(item)}
-                        >
-                            <Text style={styles.taskTitle}>{item.title}</Text>
-                            <Text style={styles.taskStatus}>
-                                {item.completed ? "Completada" : "Pendiente"}
-                            </Text>
-                        </Pressable>
-
-                        <Pressable
-                            style={styles.completeButton}
-                            onPress={() => handleToggleCompleted(item.id)}
-                        >
-                            <Text style={styles.completeButtonText}>
-                                {item.completed ? "Marcar como pendiente" : "Marcar como completado"}
-                            </Text>
-                        </Pressable>
-                    </View>
-                )}
-
-            />
-
+                    <TouchableOpacity style={styles.saveButton} onPress={handleAddTask}>
+                        <Text style={styles.saveButtonText}>Guardar</Text>
+                    </TouchableOpacity>
+                </View>
+            </ScrollView>
         </KeyboardAvoidingView>
     );
 }
